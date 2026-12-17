@@ -609,6 +609,13 @@ Think of **clock hands**. Columns 0–1 are a fast hand (the angle grows 1 radia
 hand (the angle grows 0.01 radians per seat). The fast hand tells neighbors apart, and the slow hand tells far-away
 seats apart. Every seat gets a unique "time".
 
+Where 1 and 0.01 come from (D = 4, angles in **radians**):
+```
+columns 0-1: i = 0 → 10000^(0/4) = 1     → angle = pos / 1   = 0, 1,    2,    ... 7
+columns 2-3: i = 2 → 10000^(2/4) = 100   → angle = pos / 100 = 0, 0.01, 0.02, ... 0.07
+```
+Tiny angles: sin(0.02) ≈ 0.02 and cos(0.02) ≈ 0.9998, so column 2 creeps up slowly and column 3 stays near 1.
+
 Expected output (`uv run 03_positions.py`, D = 4):
 ```
 [[ 0.     1.     0.     1.   ]     seat 0: sin(0), cos(0), sin(0), cos(0)
