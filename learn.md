@@ -905,14 +905,66 @@ print("output\n", out)
 ```
 **You should see** exactly the three grids in the expected output above (row 0 of output = `[0.599 2.203]`).
 
+> **What do `[0.599 2.203]` etc. mean?** Nothing yet. They are the **blended packages** (output), not the
+> attention percentages (that's `a`). The knobs above were made up just to practice the mechanics. With
+> *meaningful* knobs, the output carries real information. The next example shows that.
+
+### Why attention matters: reversing 3 real digits (`uv run 05b_why_attention.py`)
+
+3 seats hold the digits **5, 2, 9**. We want **9, 2, 5**. To keep the paper math easy, skip the ÷√D this time.
+
+```
+name tags k (I am seat j)      questions q (seat i wants mirror seat 2-i, loudly)
+seat 0: [1, 0, 0]              seat 0: [0, 0, 5]   "I want seat 2"
+seat 1: [0, 1, 0]              seat 1: [0, 5, 0]   "I want seat 1" (the middle is its own mirror)
+seat 2: [0, 0, 1]              seat 2: [5, 0, 0]   "I want seat 0"
+packages v = the digits: [5, 2, 9]
+```
+
+Seat 0, by hand:
+1. Scores: q0 · each name tag = [0, 0, 5].
+2. Softmax: e^0 = 1, e^0 = 1, e^5 = 148.4, total 150.4 → **[0.007, 0.007, 0.987]**. Seat 0 looks at seat 2.
+3. Output: 0.007·5 + 0.007·2 + 0.987·9 = **8.93 ≈ 9** ✅
+
+Expected output:
+```
+attention weights a:
+ [[0.007 0.007 0.987]
+ [0.007 0.987 0.007]
+ [0.987 0.007 0.007]]
+out = a @ v     : [8.927 2.066 5.007]
+rounded         : [9 2 5]   <- reversed!
+same knobs, input [1, 7, 3] -> [3 7 1]
+NO attention (each seat keeps its own digit): [5, 2, 9]   <- not reversed
+BLURRY attention (q = 0): every row [0.333 0.333 0.333]
+out: [5.333 5.333 5.333]   <- everyone gets the average 5.33, which is useless
+```
+
+Three lessons:
+- **Without attention, reversing is impossible.** Each seat only knows its own digit, and seat 0's answer lives
+  in seat 2.
+- **The knobs store *where to look*, not the answer.** The same q and k reverse `[1, 7, 3]` too, so they work
+  for any digits.
+- **Sharp beats blurry.** If every question is zero, each seat gets the average of everyone, which is useless.
+  The loud 5 in the questions makes softmax pick one seat at ~99%.
+
 ### What this means for reversing
 
 Seat 0's question should match **only seat 7's name tag**. Then seat 0's percentages become
 `[0, 0, 0, 0, 0, 0, 0, 1]` and it receives seat 7's package. Attention is a **learned delivery system**.
 
 In the real model the shapes are: `x` 8×16 → `Q, K, V` 8×16 → `scores` 8×8 → percentages `a` 8×8 → output 8×16.
-That 8×8 table `a` is a "who looks at whom" chart. After training, you'll print it and see the reversal
-pattern (Phase 15).
+That 8×8 table `a` is a "who looks at whom" chart.
+
+**Reversing isn't fully explained yet, and that's on purpose.** It comes together over the next phases:
+
+| Phase | Missing piece it adds |
+|---|---|
+| 6 (here) | attention moves a digit from its mirror seat |
+| 7 | **Wo** turns the delivered package into scores for "which digit is this?" |
+| 8 | you set every knob **by hand** and get a full 8-digit reverser (1000/1000) |
+| 9–14 | the model **finds those knobs by itself** (loss, backprop, training) |
+| 15 | you look inside the trained model and see the same mirror pattern it discovered |
 
 ✅ **You now know:** **Wq** makes questions, **Wk** makes name tags, **Wv** makes packages. Attention = match
 questions to name tags, then collect packages.
