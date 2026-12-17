@@ -1,0 +1,6 @@
+[project]
+name = "reverse-number-model"
+version = "0.1.0"
+description = "Learn transformers by building one that reverses 8 digits"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
