@@ -38,3 +38,5 @@ def softmax_rows(m):
     return max
 
 print(np.round(softmax_rows(np.array([[2.0, 1.0, 0.1], [0.0, 0.0, 0.0]])), 3))
+
+print(np.round(softmax_rows(np.array([[3.0, 0.0], [3.0, 0.0]])), 3))
