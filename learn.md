@@ -1394,6 +1394,15 @@ if L depends on u, and u depends on w:     dL/dw = (dL/du) × (du/dw)
 Example: `L = (3w + 1)²`. Inner gear u = 3w + 1, which changes 3× as fast as w. Outer gear L = u², which
 changes 2u× as fast as u. At w = 2: u = 7 → dL/dw = 2·7·3 = **42**. (The script confirms: `formula [42.] numeric [42.]`.)
 
+Where each number comes from (nudge and watch):
+```
+gear 1, u = 3w + 1:   w 2 → 2.001     u 7 → 7.003        u moves 3× as much        → du/dw = 3
+gear 2, L = u²:       u 7 → 7.001     L 49 → 49.014001   L moves 14× = 2·7 as much → dL/du = 2u = 14
+chain:                dL/dw = 14 × 3 = 42
+check:                w 2 → 2.001     L 49 → 49.042009   L moves 42× ✓
+```
+Why u² moves 2u× as fast: (u + h)² = u² + **2u·h** + h². For a tiny h, h² is tinier still, so the change ≈ 2u·h.
+
 ### The 5 blame rules our model needs
 
 Each step in the chain has its own simple rule. You don't need to invent them. Just understand what each one says.
